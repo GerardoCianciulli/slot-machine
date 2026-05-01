@@ -133,7 +133,7 @@ import {
     BANDS = [BAND1, BAND2, BAND3, BAND4, BAND5];
 
   // Store slot reel TilingSprites
-  let reels = [];
+  let reels: TilingSprite[] = [];
 
   let reelsPositions = [0, 0, 0, 0, 0];
 
@@ -142,7 +142,7 @@ import {
   let animateReels = false;
 
   // Object containing slot textures
-  let slotTextures = {};
+  let slotTextures: { [key: string]: object } = {};
 
   // List of asset names
   const ASSETS = [
@@ -250,9 +250,9 @@ import {
   };
 
   // Display assets once preload is complete
-  const initGame = (textures: object) => {
+  const initGame = (textures: Record<string, object> = {}) => {
     // Store symbol name and textures as key value pairs
-    ASSETS.map((asset, index) => {
+    ASSETS.map((asset) => {
       if (asset !== "spin_button") {
         slotTextures[asset.replace("_symbol", "")] = textures[asset];
       }
@@ -310,17 +310,16 @@ import {
   };
 
   // Catch any loading errors
-  const reportError = (error) => console.error(error);
+  const reportError = (error: object) => console.error(error);
 
   Assets.load(ASSETS, showProgress).then(initGame).catch(reportError);
 
-  const rollReel = (reel, offset) => {
+  const rollReel = (reel: TilingSprite, offset: number) => {
     if (animateReels) {
       const delta =
         (offset + 1) * BANDS[0].length + Math.round(Math.random() * 10);
 
       reelsPositions[offset] = reelsPositions[offset] + delta * SYMBOL_SIZE;
-      console.log(" reelsPositions[offset]", offset, reelsPositions[offset]);
     }
     if (reel.tilePosition.y < reelsPositions[offset]) {
       const posY = reel.tilePosition.y + REEL_SPEED;
