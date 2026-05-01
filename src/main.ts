@@ -1,0 +1,347 @@
+import {
+  Application,
+  Assets,
+  Container,
+  Graphics,
+  Sprite,
+  Text,
+  TilingSprite,
+} from "pixi.js";
+
+(async () => {
+  // Create a new application
+  let app = new Application();
+
+  const REEL_WIDTH = 140;
+  const SYMBOL_SIZE = 125;
+
+  // Setup progress and main screens
+  let progressContainer = new Container();
+  let mainContainer = new Container();
+
+  // Reelset BAND descriptions
+  const BAND1 = [
+      "hv2",
+      "lv3",
+      "lv3",
+      "hv1",
+      "hv1",
+      "lv1",
+      "hv1",
+      "hv4",
+      "lv1",
+      "hv3",
+      "hv2",
+      "hv3",
+      "lv4",
+      "hv4",
+      "lv1",
+      "hv2",
+      "lv4",
+      "lv1",
+      "lv3",
+      "hv2",
+    ],
+    BAND2 = [
+      "hv1",
+      "lv2",
+      "lv3",
+      "lv2",
+      "lv1",
+      "lv1",
+      "lv4",
+      "lv1",
+      "lv1",
+      "hv4",
+      "lv3",
+      "hv2",
+      "lv1",
+      "lv3",
+      "hv1",
+      "lv1",
+      "lv2",
+      "lv4",
+      "lv3",
+      "lv2",
+    ],
+    BAND3 = [
+      "lv1",
+      "hv2",
+      "lv3",
+      "lv4",
+      "hv3",
+      "hv2",
+      "lv2",
+      "hv2",
+      "hv2",
+      "lv1",
+      "hv3",
+      "lv1",
+      "hv1",
+      "lv2",
+      "hv3",
+      "hv2",
+      "hv4",
+      "hv1",
+      "lv2",
+      "lv4",
+    ],
+    BAND4 = [
+      "hv2",
+      "lv2",
+      "hv3",
+      "lv2",
+      "lv4",
+      "lv4",
+      "hv3",
+      "lv2",
+      "lv4",
+      "hv1",
+      "lv1",
+      "hv1",
+      "lv2",
+      "hv3",
+      "lv2",
+      "lv3",
+      "hv2",
+      "lv1",
+      "hv3",
+      "lv2",
+    ],
+    BAND5 = [
+      "lv3",
+      "lv4",
+      "hv2",
+      "hv3",
+      "hv4",
+      "hv1",
+      "hv3",
+      "hv2",
+      "hv2",
+      "hv4",
+      "hv4",
+      "hv2",
+      "lv2",
+      "hv4",
+      "hv1",
+      "lv2",
+      "hv1",
+      "lv2",
+      "hv4",
+      "lv4",
+    ],
+    BANDS = [BAND1, BAND2, BAND3, BAND4, BAND5];
+
+  // Store slot reel TilingSprites
+  let reels = [];
+
+  let reelsPositions = [0, 0, 0, 0, 0];
+
+  const REEL_SPEED = 25;
+
+  let animateReels = false;
+
+  // Object containing slot textures
+  let slotTextures = {};
+
+  // List of asset names
+  const ASSETS = [
+    "hv1_symbol",
+    "hv2_symbol",
+    "hv3_symbol",
+    "hv4_symbol",
+    "lv1_symbol",
+    "lv2_symbol",
+    "lv3_symbol",
+    "lv4_symbol",
+    "spin_button",
+  ];
+
+  // Initialize the application
+  await app.init({
+    background: "#1099bb",
+    width: 980,
+    height: 625,
+    antialias: true,
+  });
+
+  // Append the application canvas to the DOM
+  document.getElementById("pixi-container")?.appendChild(app.canvas);
+
+  // Set the base URL
+  Assets.init({ basePath: "assets/images" });
+
+  ASSETS.map((value) => {
+    Assets.add({
+      alias: value,
+      src: value + ".png",
+    });
+  });
+
+  app.stage.addChild(progressContainer);
+  app.stage.addChild(mainContainer);
+
+  // Hide main screen untill progress reaches 100%
+  mainContainer.visible = false;
+
+  let progressText = new Text({
+    text: "Loading: 0%",
+    style: {
+      fontFamily: "Polentical Neon Regular",
+      fontSize: 70,
+      fill: 0xffffff,
+      padding: 0,
+    },
+    x: app.screen.width / 2,
+    y: app.screen.height / 2,
+    anchor: 0.5,
+  });
+
+  progressContainer.addChild(progressText);
+
+  // Display progress bar on assets preload
+  const showProgress = (progress: number) => {
+    progressText.text = `Loading: ${Math.floor(progress * 100)}%`;
+
+    if (progress >= 1)
+      setTimeout(() => {
+        app.stage.removeChild(progressContainer);
+        mainContainer.visible = true;
+      }, 100);
+  };
+
+  const createReel = (
+    bandIndex: number,
+    x: number,
+    y: number,
+    parent: Container,
+  ) => {
+    // Create a temporary container to hold the symbols that make up the band
+    let tempReel = new Container();
+
+    // Build the symbols into a reel
+    for (let j = 0; j < BANDS[bandIndex].length; j++) {
+      const symbol = new Sprite(slotTextures[BANDS[bandIndex][j]]);
+
+      // Set the vertical position, offset by the size of the symbol and position of the previous symbols
+      symbol.y = j * SYMBOL_SIZE;
+
+      // No need to scale the symbol sice it is square set the size using constant
+      symbol.width = symbol.height = SYMBOL_SIZE;
+
+      tempReel.addChild(symbol);
+    }
+
+    // Create reel by flattening the container and setting it as a TilingSprite
+    const generatedTexture = app.renderer.generateTexture(tempReel);
+
+    // Create TilingSprite
+    const tilingSprite = new TilingSprite({
+      texture: generatedTexture,
+      width: SYMBOL_SIZE,
+      height: app.screen.height,
+    });
+    tilingSprite.x = x;
+    tilingSprite.y = y;
+
+    parent.addChild(tilingSprite);
+
+    return tilingSprite;
+  };
+
+  // Display assets once preload is complete
+  const initGame = (textures: object) => {
+    // Store symbol name and textures as key value pairs
+    ASSETS.map((asset, index) => {
+      if (asset !== "spin_button") {
+        slotTextures[asset.replace("_symbol", "")] = textures[asset];
+      }
+    });
+
+    const reelContainer = new Container();
+
+    for (let i = 0; i < BANDS.length; i++) {
+      const reel = createReel(i, i * REEL_WIDTH, 0, reelContainer);
+      reels.push(reel);
+    }
+
+    // Set the anchor to the center of the Container
+    reelContainer.pivot.x = reelContainer.width / 2;
+
+    // Move the container to the center
+    reelContainer.x = app.screen.width / 2;
+    reelContainer.y = app.screen.height - SYMBOL_SIZE * 4;
+
+    mainContainer.addChild(reelContainer);
+
+    // Create rect graphics to hide reel overflow
+    const top = new Container(),
+      bottom = new Container(),
+      topRect = new Graphics()
+        .rect(0, 0, app.screen.width, SYMBOL_SIZE)
+        .fill("#0170a0"),
+      bottomRect = new Graphics()
+        .rect(0, 0, app.screen.width, SYMBOL_SIZE)
+        .fill("#0170a0");
+
+    top.addChild(topRect);
+    bottom.addChild(bottomRect);
+
+    bottom.y = app.screen.height - SYMBOL_SIZE;
+    top.y = app.screen.height - SYMBOL_SIZE * 5;
+
+    mainContainer.addChild(top);
+    mainContainer.addChild(bottom);
+
+    // Add spin wheel button
+    const newSprite = Sprite.from(textures["spin_button"]);
+    newSprite.anchor.set(0.5);
+    newSprite.scale.set(0.35);
+    newSprite.x = app.screen.width / 2 + SYMBOL_SIZE * 3;
+    newSprite.y = app.screen.height - SYMBOL_SIZE / 2;
+    newSprite.eventMode = "static";
+    newSprite.cursor = "pointer";
+    newSprite.on("pointerdown", onButtonDown);
+
+    mainContainer.addChild(newSprite);
+
+    // Begin animation loop
+    app.ticker.add(gameLoop);
+  };
+
+  // Catch any loading errors
+  const reportError = (error) => console.error(error);
+
+  Assets.load(ASSETS, showProgress).then(initGame).catch(reportError);
+
+  const rollReel = (reel, offset) => {
+    if (animateReels) {
+      const delta =
+        (offset + 1) * BANDS[0].length + Math.round(Math.random() * 10);
+
+      reelsPositions[offset] = reelsPositions[offset] + delta * SYMBOL_SIZE;
+      console.log(" reelsPositions[offset]", offset, reelsPositions[offset]);
+    }
+    if (reel.tilePosition.y < reelsPositions[offset]) {
+      const posY = reel.tilePosition.y + REEL_SPEED;
+      reel.tilePosition.y = posY;
+    }
+    if (offset === reels.length - 1) {
+      animateReels = false;
+    }
+  };
+
+  const rollAllReels = () => {
+    reels.map((reel, index) => {
+      rollReel(reel, index);
+    });
+  };
+
+  function onButtonDown() {
+    animateReels = true;
+  }
+
+  const gameLoop = () => {
+    rollAllReels();
+  };
+})();
