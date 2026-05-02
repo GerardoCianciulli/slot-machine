@@ -321,11 +321,10 @@ import {
   const rollReel = (reel: TilingSprite, offset: number) => {
     if (updatingReelPosition) {
       const delta =
-        (offset + 1) * BANDS[0].length + Math.round(Math.random() * 10);
+        (offset + 1) * BANDS[offset].length + Math.round(Math.random() * 10);
       reelsPositions[offset] = reelsPositions[offset] + delta * SYMBOL_SIZE;
     }
     if (reel.tilePosition.y < reelsPositions[offset] && !pushButton) {
-      updatingReelPosition;
       const posY = reel.tilePosition.y + REEL_SPEED;
       reel.tilePosition.y = posY;
     } else if (offset === reels.length - 1 && !pushButton) {
