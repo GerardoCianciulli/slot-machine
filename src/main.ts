@@ -137,9 +137,13 @@ import {
 
   let reelsPositions = [0, 0, 0, 0, 0];
 
+  let reelsIndexes = [0, 0, 0, 0, 0];
+
   const REEL_SPEED = 25;
 
-  let animateReels = false;
+  let updatingReelPosition = false;
+
+  let pushButton = true;
 
   // Object containing slot textures
   let slotTextures: { [key: string]: object } = {};
@@ -315,18 +319,20 @@ import {
   Assets.load(ASSETS, showProgress).then(initGame).catch(reportError);
 
   const rollReel = (reel: TilingSprite, offset: number) => {
-    if (animateReels) {
+    if (updatingReelPosition) {
       const delta =
         (offset + 1) * BANDS[0].length + Math.round(Math.random() * 10);
-
       reelsPositions[offset] = reelsPositions[offset] + delta * SYMBOL_SIZE;
     }
-    if (reel.tilePosition.y < reelsPositions[offset]) {
+    if (reel.tilePosition.y < reelsPositions[offset] && !pushButton) {
+      updatingReelPosition;
       const posY = reel.tilePosition.y + REEL_SPEED;
       reel.tilePosition.y = posY;
+    } else if (offset === reels.length - 1 && !pushButton) {
+      pushButton = true;
     }
-    if (offset === reels.length - 1) {
-      animateReels = false;
+    if (offset === reels.length - 1 && updatingReelPosition) {
+      updatingReelPosition = false;
     }
   };
 
@@ -337,7 +343,10 @@ import {
   };
 
   function onButtonDown() {
-    animateReels = true;
+    if (pushButton) {
+      updatingReelPosition = true;
+      pushButton = false;
+    }
   }
 
   const gameLoop = () => {
