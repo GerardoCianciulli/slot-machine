@@ -141,9 +141,11 @@ import {
 
   const REEL_SPEED = 25;
 
-  let updatingReelPosition = false;
-
   let pushButton = true;
+
+  let rollingReels = false;
+
+  let updatingReelPosition = false;
 
   // Object containing slot textures
   let slotTextures: { [key: string]: object } = {};
@@ -298,19 +300,39 @@ import {
     mainContainer.addChild(bottom);
 
     // Add spin wheel button
-    const newSprite = Sprite.from(textures["spin_button"]);
-    newSprite.anchor.set(0.5);
-    newSprite.scale.set(0.35);
-    newSprite.x = app.screen.width / 2 + SYMBOL_SIZE * 3;
-    newSprite.y = app.screen.height - SYMBOL_SIZE / 2;
-    newSprite.eventMode = "static";
-    newSprite.cursor = "pointer";
-    newSprite.on("pointerdown", onButtonDown);
+    const spinButton = createInteractiveSprite(
+      textures["spin_button"],
+      app.screen.width / 2 + SYMBOL_SIZE * 3,
+      app.screen.height - SYMBOL_SIZE / 2,
+      "pointerdown",
+      onButtonDown,
+      mainContainer,
+    );
 
-    mainContainer.addChild(newSprite);
+    spinButton.anchor.set(0.5);
+    spinButton.scale.set(0.35);
 
     // Begin animation loop
     app.ticker.add(gameLoop);
+  };
+
+  const createInteractiveSprite = (
+    texture: object,
+    x: number,
+    y: number,
+    event: string,
+    callback: () => void,
+    parentContainer: Container,
+  ) => {
+    const newSprite = Sprite.from(texture);
+    newSprite.x = x;
+    newSprite.y = y;
+    newSprite.eventMode = "static";
+    newSprite.cursor = "pointer";
+    newSprite.on(event, callback);
+
+    parentContainer.addChild(newSprite);
+    return newSprite;
   };
 
   // Catch any loading errors
@@ -337,6 +359,7 @@ import {
       reel.tilePosition.y = posY;
     } else if (offset === reels.length - 1 && !pushButton) {
       pushButton = true;
+      rollingReels = false;
       // Run a function to calculate the winnings
     }
     if (offset === reels.length - 1 && updatingReelPosition) {
@@ -351,13 +374,16 @@ import {
   };
 
   function onButtonDown() {
+    // Verify that the rollAllReels() animation is complete before allowing user to push the button again
     if (pushButton) {
-      updatingReelPosition = true;
       pushButton = false;
+      rollingReels = true;
+      updatingReelPosition = true;
     }
   }
 
   const gameLoop = () => {
-    rollAllReels();
+    // Performance verification to only run rollAllReels() when rollingReels is true
+    if (rollingReels) rollAllReels();
   };
 })();
