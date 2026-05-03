@@ -323,12 +323,21 @@ import {
       const delta =
         (offset + 1) * BANDS[offset].length + Math.round(Math.random() * 10);
       reelsPositions[offset] = reelsPositions[offset] + delta * SYMBOL_SIZE;
+
+      // Store individual reel index to retrieve symbol name
+      let index =
+        (BANDS[offset].length -
+          (delta % BANDS[offset].length) +
+          reelsIndexes[offset]) %
+        BANDS[offset].length;
+      reelsIndexes[offset] = index;
     }
     if (reel.tilePosition.y < reelsPositions[offset] && !pushButton) {
       const posY = reel.tilePosition.y + REEL_SPEED;
       reel.tilePosition.y = posY;
     } else if (offset === reels.length - 1 && !pushButton) {
       pushButton = true;
+      // Run a function to calculate the winnings
     }
     if (offset === reels.length - 1 && updatingReelPosition) {
       updatingReelPosition = false;
