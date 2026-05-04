@@ -143,29 +143,6 @@ import {
     [2, 2, 2, 2, 2],
   ];
 
-  const WIN_CALCULATIONS = {
-    hv1: [10, 20, 50],
-    hv2: [5, 10, 20],
-    hv3: [5, 10, 15],
-    hv4: [5, 10, 15],
-    lv1: [2, 5, 10],
-    lv2: [1, 2, 5],
-    lv3: [1, 2, 3],
-    lv4: [1, 2, 3],
-  };
-
-  let payline = {
-    1: ["", 0, 0],
-    2: ["", 0, 0],
-    3: ["", 0, 0],
-    4: ["", 0, 0],
-    5: ["", 0, 0],
-    6: ["", 0, 0],
-    7: ["", 0, 0],
-  };
-
-  const REEL_SPEED = 25;
-
   let pushButton = true;
 
   let rollingReels = false;
@@ -366,6 +343,8 @@ import {
   Assets.load(ASSETS, showProgress).then(initGame).catch(reportError);
 
   const rollReel = (reel: TilingSprite, offset: number) => {
+    const REEL_SPEED = 25;
+
     if (updatingReelPosition) {
       const delta =
         (offset + 1) * BANDS[offset].length + Math.round(Math.random() * 10);
@@ -403,6 +382,27 @@ import {
   };
 
   const calculateWins = () => {
+    const WIN_CALCULATIONS = {
+      hv1: [10, 20, 50],
+      hv2: [5, 10, 20],
+      hv3: [5, 10, 15],
+      hv4: [5, 10, 15],
+      lv1: [2, 5, 10],
+      lv2: [1, 2, 5],
+      lv3: [1, 2, 3],
+      lv4: [1, 2, 3],
+    };
+
+    let payline = {
+      1: ["", 0, 0],
+      2: ["", 0, 0],
+      3: ["", 0, 0],
+      4: ["", 0, 0],
+      5: ["", 0, 0],
+      6: ["", 0, 0],
+      7: ["", 0, 0],
+    };
+
     // For testing win conditions
     // reelsIndexes = [
     //   [0, 11, 1, 0, 2],
@@ -660,6 +660,33 @@ import {
           break;
       }
     }
+    // Display win conditions
+    displayWinConditions(payline);
+  };
+
+  // Create a text element to display win conditions to the player
+  const displayWinConditions = (payline: object) => {
+    let totalWins = 0;
+
+    Object.values(payline).map((array) => {
+      console.log("array", array);
+      totalWins = totalWins + array[2];
+    });
+
+    let winText = new Text({
+      text: "Total wins: " + totalWins,
+      style: {
+        fontFamily: "Polentical Neon Regular",
+        fontSize: 32,
+        fill: 0x000000,
+        padding: 0,
+      },
+      x: app.screen.width / 2,
+      y: app.screen.height - SYMBOL_SIZE + SYMBOL_SIZE / 2,
+      anchor: 0.5,
+    });
+
+    mainContainer.addChild(winText);
   };
 
   function onButtonDown() {
