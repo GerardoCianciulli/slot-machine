@@ -137,7 +137,32 @@ import {
 
   let reelsPositions = [0, 0, 0, 0, 0];
 
-  let reelsIndexes = [0, 0, 0, 0, 0];
+  let reelsIndexes = [
+    [0, 0, 0, 0, 0],
+    [1, 1, 1, 1, 1],
+    [2, 2, 2, 2, 2],
+  ];
+
+  const WIN_CALCULATIONS = {
+    hv1: [10, 20, 50],
+    hv2: [5, 10, 20],
+    hv3: [5, 10, 15],
+    hv4: [5, 10, 15],
+    lv1: [2, 5, 10],
+    lv2: [1, 2, 5],
+    lv3: [1, 2, 3],
+    lv4: [1, 2, 3],
+  };
+
+  let payline = {
+    1: ["", 0, 0],
+    2: ["", 0, 0],
+    3: ["", 0, 0],
+    4: ["", 0, 0],
+    5: ["", 0, 0],
+    6: ["", 0, 0],
+    7: ["", 0, 0],
+  };
 
   const REEL_SPEED = 25;
 
@@ -350,9 +375,12 @@ import {
       let index =
         (BANDS[offset].length -
           (delta % BANDS[offset].length) +
-          reelsIndexes[offset]) %
+          reelsIndexes[0][offset]) %
         BANDS[offset].length;
-      reelsIndexes[offset] = index;
+
+      reelsIndexes[0][offset] = index;
+      reelsIndexes[1][offset] = (index + 1) % BANDS[offset].length;
+      reelsIndexes[2][offset] = (index + 2) % BANDS[offset].length;
     }
     if (reel.tilePosition.y < reelsPositions[offset] && !pushButton) {
       const posY = reel.tilePosition.y + REEL_SPEED;
@@ -361,6 +389,7 @@ import {
       pushButton = true;
       rollingReels = false;
       // Run a function to calculate the winnings
+      calculateWins();
     }
     if (offset === reels.length - 1 && updatingReelPosition) {
       updatingReelPosition = false;
@@ -371,6 +400,266 @@ import {
     reels.map((reel, index) => {
       rollReel(reel, index);
     });
+  };
+
+  const calculateWins = () => {
+    // For testing win conditions
+    // reelsIndexes = [
+    //   [0, 11, 1, 0, 2],
+    //   [1, 1, 1, 1, 1],
+    //   [2, 2, 2, 2, 2],
+    // ];
+
+    for (let i = 0; i < reelsIndexes.length; i++) {
+      let symbol = BANDS[0][reelsIndexes[i][0]];
+
+      if (
+        BANDS[1][reelsIndexes[i][1]] === symbol &&
+        BANDS[2][reelsIndexes[i][2]] === symbol
+      ) {
+        // 3 wins
+        switch (i) {
+          case 0:
+            payline[2] = [
+              symbol,
+              3,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][0],
+            ];
+            break;
+          case 1:
+            payline[1] = [
+              symbol,
+              3,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][0],
+            ];
+            break;
+          case 2:
+            payline[3] = [
+              symbol,
+              3,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][0],
+            ];
+            break;
+        }
+      }
+      if (
+        BANDS[1][reelsIndexes[i][1]] === symbol &&
+        BANDS[2][reelsIndexes[i][2]] === symbol &&
+        BANDS[3][reelsIndexes[i][3]] === symbol
+      ) {
+        // 4 wins
+        switch (i) {
+          case 0:
+            payline[2] = [
+              symbol,
+              4,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][1],
+            ];
+            break;
+          case 1:
+            payline[1] = [
+              symbol,
+              4,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][1],
+            ];
+            break;
+          case 2:
+            payline[3] = [
+              symbol,
+              4,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][1],
+            ];
+            break;
+        }
+      }
+
+      if (
+        BANDS[1][reelsIndexes[i][1]] === symbol &&
+        BANDS[2][reelsIndexes[i][2]] === symbol &&
+        BANDS[3][reelsIndexes[i][3]] === symbol &&
+        BANDS[4][reelsIndexes[i][4]] === symbol
+      ) {
+        // 5 wins
+        switch (i) {
+          case 0:
+            payline[2] = [
+              symbol,
+              5,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][2],
+            ];
+            break;
+          case 1:
+            payline[1] = [
+              symbol,
+              5,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][2],
+            ];
+            break;
+          case 2:
+            payline[3] = [
+              symbol,
+              5,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][2],
+            ];
+            break;
+        }
+      }
+
+      switch (i) {
+        case 0:
+          if (
+            BANDS[1][reelsIndexes[0][1]] === symbol &&
+            BANDS[2][reelsIndexes[1][2]] === symbol
+          ) {
+            // 3 wins
+            payline[4] = [
+              symbol,
+              3,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][0],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[0][1]] === symbol &&
+            BANDS[2][reelsIndexes[1][2]] === symbol &&
+            BANDS[3][reelsIndexes[2][3]] === symbol
+          ) {
+            // 4 wins
+            payline[4] = [
+              symbol,
+              4,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][1],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[0][1]] === symbol &&
+            BANDS[2][reelsIndexes[1][2]] === symbol &&
+            BANDS[3][reelsIndexes[2][3]] === symbol &&
+            BANDS[4][reelsIndexes[2][4]] === symbol
+          ) {
+            // 5 wins
+            payline[4] = [
+              symbol,
+              5,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][2],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[1][1]] === symbol &&
+            BANDS[2][reelsIndexes[2][2]] === symbol
+          ) {
+            // 3 wins
+            payline[6] = [
+              symbol,
+              3,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][0],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[1][1]] === symbol &&
+            BANDS[2][reelsIndexes[2][2]] === symbol &&
+            BANDS[3][reelsIndexes[1][3]] === symbol
+          ) {
+            // 4 wins
+            payline[6] = [
+              symbol,
+              4,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][1],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[1][1]] === symbol &&
+            BANDS[2][reelsIndexes[2][2]] === symbol &&
+            BANDS[3][reelsIndexes[1][3]] === symbol &&
+            BANDS[4][reelsIndexes[0][4]] === symbol
+          ) {
+            // 5 wins
+            payline[6] = [
+              symbol,
+              5,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][2],
+            ];
+          }
+          break;
+        case 1:
+          break;
+        case 2:
+          if (
+            BANDS[1][reelsIndexes[2][1]] === symbol &&
+            BANDS[2][reelsIndexes[1][2]] === symbol
+          ) {
+            // 3 wins
+            payline[5] = [
+              symbol,
+              3,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][0],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[2][1]] === symbol &&
+            BANDS[2][reelsIndexes[1][2]] === symbol &&
+            BANDS[3][reelsIndexes[0][3]] === symbol
+          ) {
+            // 4 wins
+            payline[5] = [
+              symbol,
+              4,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][1],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[2][1]] === symbol &&
+            BANDS[2][reelsIndexes[1][2]] === symbol &&
+            BANDS[3][reelsIndexes[0][3]] === symbol &&
+            BANDS[4][reelsIndexes[0][4]] === symbol
+          ) {
+            // 5 wins
+            payline[5] = [
+              symbol,
+              5,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][2],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[1][1]] === symbol &&
+            BANDS[2][reelsIndexes[0][2]] === symbol
+          ) {
+            // 3 wins
+            payline[7] = [
+              symbol,
+              3,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][0],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[1][1]] === symbol &&
+            BANDS[2][reelsIndexes[0][2]] === symbol &&
+            BANDS[3][reelsIndexes[1][3]] === symbol
+          ) {
+            // 4 wins
+            payline[7] = [
+              symbol,
+              4,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][1],
+            ];
+          }
+          if (
+            BANDS[1][reelsIndexes[1][1]] === symbol &&
+            BANDS[2][reelsIndexes[0][2]] === symbol &&
+            BANDS[3][reelsIndexes[1][3]] === symbol &&
+            BANDS[4][reelsIndexes[2][4]] === symbol
+          ) {
+            // 5 wins
+            payline[7] = [
+              symbol,
+              5,
+              WIN_CALCULATIONS[symbol as keyof typeof WIN_CALCULATIONS][2],
+            ];
+          }
+          break;
+        default:
+          break;
+      }
+    }
   };
 
   function onButtonDown() {
