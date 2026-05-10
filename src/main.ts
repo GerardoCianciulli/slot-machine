@@ -12,8 +12,11 @@ import {
   // Create a new application
   let app = new Application();
 
-  const REEL_WIDTH = 140;
+  const REEL_WIDTH = 132;
   const SYMBOL_SIZE = 125;
+  const SCALE_ASSETS = 0.488;
+  const BOTTOM_PADDING = SYMBOL_SIZE + 25;
+  const BASE_PATH = "assets/images";
 
   // Setup progress and main screens
   let progressContainer = new Container();
@@ -163,11 +166,16 @@ import {
     "lv3_symbol",
     "lv4_symbol",
     "spin_button",
+    "stop_button",
+    "frame",
+    "display_screen",
+    "slot_reel",
+    "win_selection",
   ];
 
   // Initialize the application
   await app.init({
-    background: "#1099bb",
+    background: "#220523",
     width: 980,
     height: 625,
     antialias: true,
@@ -177,7 +185,7 @@ import {
   document.getElementById("pixi-container")?.appendChild(app.canvas);
 
   // Set the base URL
-  Assets.init({ basePath: "assets/images" });
+  Assets.init({ basePath: BASE_PATH });
 
   ASSETS.map((value) => {
     Assets.add({
@@ -191,6 +199,9 @@ import {
 
   // Hide main screen untill progress reaches 100%
   mainContainer.visible = false;
+
+  let spinButton: Sprite;
+  let stopButton: Sprite;
 
   let progressText = new Text({
     text: "Loading: 0%",
@@ -261,7 +272,7 @@ import {
   const initGame = (textures: Record<string, object> = {}) => {
     // Store symbol name and textures as key value pairs
     ASSETS.map((asset) => {
-      if (asset !== "spin_button") {
+      if (!asset.includes(BASE_PATH)) {
         slotTextures[asset.replace("_symbol", "")] = textures[asset];
       }
     });
@@ -269,6 +280,13 @@ import {
     const reelContainer = new Container();
 
     for (let i = 0; i < BANDS.length; i++) {
+      const slot_reel = new Sprite(slotTextures.slot_reel);
+      reelContainer.addChild(slot_reel);
+      slot_reel.width = SYMBOL_SIZE;
+      slot_reel.height = SYMBOL_SIZE * 3;
+      slot_reel.x = app.screen.width / 2;
+      slot_reel.x = i * REEL_WIDTH;
+
       const reel = createReel(i, i * REEL_WIDTH, 0, reelContainer);
       reels.push(reel);
     }
@@ -278,62 +296,73 @@ import {
 
     // Move the container to the center
     reelContainer.x = app.screen.width / 2;
-    reelContainer.y = app.screen.height - SYMBOL_SIZE * 4;
+    reelContainer.y = 66;
 
     mainContainer.addChild(reelContainer);
 
     // Create rect graphics to hide reel overflow
-    const top = new Container(),
-      bottom = new Container(),
-      topRect = new Graphics()
-        .rect(0, 0, app.screen.width, SYMBOL_SIZE)
-        .fill("#0170a0"),
-      bottomRect = new Graphics()
-        .rect(0, 0, app.screen.width, SYMBOL_SIZE)
-        .fill("#0170a0");
+    const bottomRect = new Graphics()
+      .rect(0, 0, app.screen.width, BOTTOM_PADDING)
+      .fill("#220523");
 
-    top.addChild(topRect);
-    bottom.addChild(bottomRect);
+    bottomRect.y = app.screen.height - SYMBOL_SIZE - 25;
 
-    bottom.y = app.screen.height - SYMBOL_SIZE;
-    top.y = app.screen.height - SYMBOL_SIZE * 5;
+    mainContainer.addChild(bottomRect);
 
-    mainContainer.addChild(top);
-    mainContainer.addChild(bottom);
+    // Create a frame sprite to decorate the slot machine
+    const frame = new Sprite(slotTextures.frame);
+    mainContainer.addChild(frame);
+
+    frame.pivot.x = frame.width / 2;
+    frame.scale = SCALE_ASSETS;
+    frame.x = app.screen.width / 2;
+    frame.y = 32;
+
+    // Create a monitor to display the wins
+    const displayScreen = new Sprite(slotTextures.display_screen);
+    mainContainer.addChild(displayScreen);
+    displayScreen.pivot.x = displayScreen.width / 2;
+    displayScreen.scale = SCALE_ASSETS;
+    displayScreen.x = app.screen.width / 2;
+    displayScreen.y =
+      app.screen.height -
+      displayScreen.height -
+      (BOTTOM_PADDING - displayScreen.height) / 2;
 
     // Add spin wheel button
-    const spinButton = createInteractiveSprite(
-      textures["spin_button"],
-      app.screen.width / 2 + SYMBOL_SIZE * 3,
-      app.screen.height - SYMBOL_SIZE / 2,
-      "pointerdown",
+    spinButton = createButton(
+      slotTextures.spin_button,
+      "pointer",
       onButtonDown,
-      mainContainer,
     );
 
-    spinButton.anchor.set(0.5);
-    spinButton.scale.set(0.35);
+    // Add stop interaction button
+    stopButton = createButton(
+      slotTextures.stop_button,
+      "not-allowed",
+      onButtonDown,
+    );
+    stopButton.visible = false;
 
     // Begin animation loop
     app.ticker.add(gameLoop);
   };
 
-  const createInteractiveSprite = (
+  const createButton = (
     texture: object,
-    x: number,
-    y: number,
-    event: string,
+    pointer: string,
     callback: () => void,
-    parentContainer: Container,
   ) => {
     const newSprite = Sprite.from(texture);
-    newSprite.x = x;
-    newSprite.y = y;
-    newSprite.eventMode = "static";
-    newSprite.cursor = "pointer";
-    newSprite.on(event, callback);
+    ((newSprite.x = app.screen.width / 2 + SYMBOL_SIZE * 3),
+      (newSprite.y = app.screen.height - BOTTOM_PADDING / 2),
+      (newSprite.eventMode = "static"));
+    newSprite.cursor = pointer;
+    newSprite.on("pointerdown", callback);
+    newSprite.anchor.set(0.5);
+    newSprite.scale.set(SCALE_ASSETS);
 
-    parentContainer.addChild(newSprite);
+    mainContainer.addChild(newSprite);
     return newSprite;
   };
 
@@ -404,11 +433,11 @@ import {
     };
 
     // For testing win conditions
-    // reelsIndexes = [
-    //   [0, 11, 1, 0, 2],
-    //   [1, 1, 1, 1, 1],
-    //   [2, 2, 2, 2, 2],
-    // ];
+    reelsIndexes = [
+      [0, 11, 1, 0, 2],
+      [1, 1, 1, 1, 1],
+      [2, 2, 2, 2, 2],
+    ];
 
     for (let i = 0; i < reelsIndexes.length; i++) {
       let symbol = BANDS[0][reelsIndexes[i][0]];
@@ -662,6 +691,8 @@ import {
     }
     // Display win conditions
     displayWinConditions(payline);
+    spinButton.visible = true;
+    stopButton.visible = false;
   };
 
   // Create a text element to display win conditions to the player
@@ -669,7 +700,6 @@ import {
     let totalWins = 0;
 
     Object.values(payline).map((array) => {
-      console.log("array", array);
       totalWins = totalWins + array[2];
     });
 
@@ -678,14 +708,14 @@ import {
       style: {
         fontFamily: "Polentical Neon Regular",
         fontSize: 32,
-        fill: 0x000000,
+        lineHeight: 40,
+        fill: 0xffffff,
         padding: 0,
       },
       x: app.screen.width / 2,
-      y: app.screen.height - SYMBOL_SIZE + SYMBOL_SIZE / 2,
+      y: app.screen.height - BOTTOM_PADDING / 2,
       anchor: 0.5,
     });
-
     mainContainer.addChild(winText);
   };
 
@@ -695,6 +725,8 @@ import {
       pushButton = false;
       rollingReels = true;
       updatingReelPosition = true;
+      spinButton.visible = false;
+      stopButton.visible = true;
     }
   }
 
