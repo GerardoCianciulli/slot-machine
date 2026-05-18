@@ -10,7 +10,7 @@
   - [The challenge](#the-challenge)
   - [Links](#links)
   - [Part 1](#write-a-basic-slot-machine-game-in-javascript-using-pixi.js)
-  - [Part 2](#next,-implement-the-winnings-calculation-for-the-following-paytable:)
+  - [Part 2](#next-implement-the-winnings-calculation-for-the-following-paytable)
   - [Assignment evaluation](#assignment-evaluation)
 - [My process](#my-process)
   - [Built with](#built-with)
@@ -58,7 +58,7 @@ Here is an example of some positions and the symbols that should be displayed on
       hv2 lv3 lv4 lv2 hv4
       hv2 hv2 hv3 hv3 hv1
 
-#### Next, implement the winnings calculation for the following paytable:
+#### Next implement the winnings calculation for the following paytable
 
      Symbol id | 3 of a kind | 4 of a kind | 5 of a kind 
     -----------|-------------|-------------|-------------
