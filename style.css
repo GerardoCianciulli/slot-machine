@@ -1,0 +1,34 @@
+@font-face {
+  font-family: "Polentical Neon Regular";
+  src: url("assets/fonts/Polentical Neon Regular.ttf");
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+#cacheFont {
+  font-family: "Polentical Neon Regular";
+  font-size: 0px;
+}
+
+#app {
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#pixi-container {
+  min-width: 625px;
+  max-width: 980px;
+  max-height: 625px;
+  padding: 25px;
+}
+#pixi-container > canvas {
+  width: 100%;
+  height: 100%;
+}
