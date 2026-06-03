@@ -433,11 +433,11 @@ import {
     };
 
     // For testing win conditions
-    reelsIndexes = [
-      [0, 11, 1, 0, 2],
-      [1, 1, 1, 1, 1],
-      [2, 2, 2, 2, 2],
-    ];
+    // reelsIndexes = [
+    //   [0, 11, 1, 0, 2],
+    //   [1, 1, 1, 1, 1],
+    //   [2, 2, 2, 2, 2],
+    // ];
 
     for (let i = 0; i < reelsIndexes.length; i++) {
       let symbol = BANDS[0][reelsIndexes[i][0]];
