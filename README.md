@@ -9,7 +9,7 @@
 - [Overview](#overview)
   - [The challenge](#the-challenge)
   - [Links](#links)
-  - [Part 1](#write-a-basic-slot-machine-game-in-javascript-using-pixi.js)
+  - [Part 1](#write-a-basic-slot-machine-game-in-javascript-using-pixijs)
   - [Part 2](#next-implement-the-winnings-calculation-for-the-following-paytable)
   - [Assignment evaluation](#assignment-evaluation)
 - [My process](#my-process)
@@ -21,7 +21,14 @@
 
 ### The challenge
 
+My challenge was to build a 5-reel, 3-row slot machine game for the browser with Pixi.js and TypeScript. The game preloads every image behind a loading screen, spins the reels to random positions and pays out wins on 7 paylines, following the assignment brief below.
+
 Users should be able to:
+
+- See the loading progress as a percentage while the assets preload
+- Press the spin button to spin the reels to random positions
+- Watch the reels stop one after another, from left to right
+- See their total winnings, followed by each winning payline (payline id, symbol, number of matching symbols and payout), on the display below the reels
 
 #### Write a basic slot machine game in javascript using pixi.js
 
@@ -171,18 +178,90 @@ Your submission will be evaluated around 4 criterions. Each will be assigned a s
 
 ### Links
 
-- Solution URL: [Simple Slot Machine Game](https://GerardoCianciulli.github.io/slot-machine/)
+- Live Site URL: [github pages](https://GerardoCianciulli.github.io/slot-machine/)
 
 ## My process
 
 ### Built with
 
-- Pixi.js
-- Typescript
+- Semantic HTML5 markup
+- CSS (Flexbox, `@font-face`)
+- [Pixi.js](https://pixijs.com/) v8
+- TypeScript
+- Object-oriented programming (classes and composition)
+- [Vite](https://vite.dev/) for the dev server and build
+- ESLint and Prettier for linting and formatting
+- [gh-pages](https://www.npmjs.com/package/gh-pages) for deploying to GitHub Pages
 
 ### What I learned
 
 This was my first time using Pixi.js and learnt how to use many modules such as Application for creating the game canvas, Assets to preload the assets and render them into the canvas once completed, Container for grouping elements together, Graphics for creating simple 2D graphics such as a rectangle, Sprite for displaying image assets that can be interacted with, Text for creating text within the canvas, Texture to apply an image to the sprite, TilingSprite for creating repeating patterns with a single image.
+
+#### Spinning reels with a TilingSprite
+
+Instead of moving 20 sprites per reel, each reel draws its whole band into one texture with `renderer.generateTexture()` and shows it through a `TilingSprite`. Spinning is then just scrolling `tilePosition.y`, and the band wraps around endlessly on its own:
+
+```ts
+// Reel.ts: one animation step, called every frame
+update(): void {
+  if (!this.isSpinning) return;
+
+  // Never move past the target, so the reel always stops lined up on a symbol.
+  this.strip.tilePosition.y = Math.min(
+    this.strip.tilePosition.y + SPIN.speed,
+    this.targetOffset,
+  );
+}
+```
+
+#### Organising the game with classes
+
+The first version of the game lived in one large function in `main.ts`. I split it into small classes that each have one job. The visual pieces extend Pixi's `Container`, so they can be positioned and added to the stage like any other display object:
+
+```
+src/
+├── main.ts              entry point
+├── config.ts            layout, assets, text and animation settings
+├── math/                game rules and win calculation (no rendering)
+│   ├── mathModel.ts     reel bands, paytable, paylines
+│   └── WinCalculator.ts
+├── core/                asset loading, app bootstrap, game controller
+│   ├── AssetLoader.ts
+│   ├── Game.ts
+│   └── SlotMachine.ts
+└── components/          reels, spin button, win display, backgrounds
+```
+
+One catch: a class that extends `Container` cannot have its own field called `position` or `label`, because Pixi already uses those names.
+
+#### Describing paylines as data
+
+The first version checked every payline with nested `if` and `switch` blocks. Now each payline lists the row it crosses on each reel, so one short loop handles all of them, and a payline or paytable change needs no code changes:
+
+```ts
+// mathModel.ts: rows[reel] is 0 = top, 1 = middle, 2 = bottom
+{ id: 6, rows: [0, 1, 2, 1, 0] }, // "V" shape
+
+// WinCalculator.ts: count matching symbols from the left-most reel
+const symbol = symbolOnReel(0);
+let count = 1;
+while (count < payline.rows.length && symbolOnReel(count) === symbol) {
+  count++;
+}
+const payout = this.paytable[symbol][count] ?? 0;
+```
+
+#### Typing assets with `as const`
+
+Declaring the asset list `as const` lets TypeScript build a type from it, so a misspelled texture name is caught at compile time:
+
+```ts
+export const ASSET_NAMES = ["display_screen", "frame", "spin_button" /* ... */] as const;
+export type AssetName = (typeof ASSET_NAMES)[number];
+
+textures.frame; // OK
+textures.fram; // compile error
+```
 
 ## Author
 
