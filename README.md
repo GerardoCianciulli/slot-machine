@@ -11,7 +11,6 @@
   - [Links](#links)
   - [Part 1](#write-a-basic-slot-machine-game-in-javascript-using-pixijs)
   - [Part 2](#next-implement-the-winnings-calculation-for-the-following-paytable)
-  - [Assignment evaluation](#assignment-evaluation)
 - [My process](#my-process)
   - [Built with](#built-with)
   - [What I learned](#what-i-learned)
@@ -30,19 +29,8 @@ Users should be able to:
 - Watch the reels stop one after another, from left to right
 - See their total winnings, followed by each winning payline (payline id, symbol, number of matching symbols and payout), on the display below the reels
 
-#### Write a basic slot machine game in javascript using pixi.js
-
-Write a game in ECMAScript 6th edition (https://en.wikipedia.org/wiki/ECMAScript#ES2015) using pixi.js (https://pixijs.com/) that simulates a basic slot machine. The screen should display a 5 columns by 3 rows reels, a spin button below the reels and a text area below to display the wins. Elements should be centered in the screen and the game area containing the elements should rescale with window resizes. 
-
-All images that will be used in the game should priorly be loaded in a preloader screen. The preloader screen should display the percentage of the assets that are loaded in a PIXI.Text, text should be centered in the screen. 
-
-To display the symbols on the reels, use PIXI.Sprite with the symbol images provided.
-
-For the spin button, use the circle button image provided. When pressing the spin button, the reels positions should be picked randomly and the symbols be updated on the screen. No spinning animation is required.
-
-To determine the visible symbols, use this reelset bands description:
-
 Reelset:
+
 - Band 1: "hv2", "lv3", "lv3", "hv1", "hv1", "lv1", "hv1", "hv4", "lv1", "hv3", "hv2", "hv3", "lv4", "hv4", "lv1", "hv2", "lv4", "lv1", "lv3", "hv2"
 - Band 2: "hv1", "lv2", "lv3", "lv2", "lv1", "lv1", "lv4", "lv1", "lv1", "hv4", "lv3", "hv2", "lv1", "lv3", "hv1", "lv1", "lv2", "lv4", "lv3", "lv2"
 - Band 3: "lv1", "hv2", "lv3", "lv4", "hv3", "hv2", "lv2", "hv2", "hv2", "lv1", "hv3", "lv1", "hv1", "lv2", "hv3", "hv2", "hv4", "hv1", "lv2", "lv4"
@@ -67,7 +55,7 @@ Here is an example of some positions and the symbols that should be displayed on
 
 #### Next implement the winnings calculation for the following paytable
 
-     Symbol id | 3 of a kind | 4 of a kind | 5 of a kind 
+     Symbol id | 3 of a kind | 4 of a kind | 5 of a kind
     -----------|-------------|-------------|-------------
          hv1   |      10     |      20     |      50
     -----------|-------------|-------------|-------------
@@ -75,15 +63,15 @@ Here is an example of some positions and the symbols that should be displayed on
     -----------|-------------|-------------|-------------
          hv3   |      5      |      10     |      15
     -----------|-------------|-------------|-------------
-         hv4   |      5      |      10     |      15 
+         hv4   |      5      |      10     |      15
     -----------|-------------|-------------|-------------
-         lv1   |      2      |      5      |      10 
+         lv1   |      2      |      5      |      10
     -----------|-------------|-------------|-------------
-         lv2   |      1      |      2      |      5 
+         lv2   |      1      |      2      |      5
     -----------|-------------|-------------|-------------
-         lv3   |      1      |      2      |      3 
+         lv3   |      1      |      2      |      3
     -----------|-------------|-------------|-------------
-         lv4   |      1      |      2      |      3 
+         lv4   |      1      |      2      |      3
     -----------|-------------|-------------|-------------
 
 The pay lines always pay from left to right, starting on the first, left-most column. You should check for winning combinations on the following lines (x represents a symbol match position on the pay line):
@@ -109,11 +97,11 @@ The pay lines always pay from left to right, starting on the first, left-most co
                  |      - - - x x
           5      |      - - x - -
                  |      x x - - -
-    -------------|-------------------- 
+    -------------|--------------------
                  |      x - - - x
           6      |      - x - x -
                  |      - - x - -
-    -------------|-------------------- 
+    -------------|--------------------
                  |      - - x - -
           7      |      - x - x -
                  |      x - - - x
@@ -127,7 +115,7 @@ Here is an example of a complete result with wins:
       hv2 hv2 hv2 lv1 hv1
       lv3 lv1 lv3 hv1 lv2
       lv3 lv3 lv4 lv2 hv1
-    Total wins: 6 
+    Total wins: 6
     - payline 2, hv2 x3, 5
     - payline 5, lv3 x3, 1
 
@@ -138,7 +126,7 @@ And here's some other examples:
       hv2 hv1 lv1 hv2 lv3
       lv3 lv2 hv2 lv2 lv4
       lv3 lv3 lv3 hv3 hv2
-    Total wins: 1 
+    Total wins: 1
     - payline 3, lv3 x3, 1
 
     Positions: 5, 14, 9, 9, 16
@@ -164,18 +152,6 @@ And here's some other examples:
       hv2 hv2 hv3 hv3 hv1
     Total wins: 0
 
-#### Assignment evaluation
-
-Your submission will be evaluated around 4 criterions. Each will be assigned a score over 5, for a maxium score of 20:
-
-- Correctness gives a score based on correctness of the results and absence of errors, if the submission does what the assignment asked for.
-
-- Readability & Style gives a score based on if the code is readable and well organized, follows best-practices and conventions.
-
-- Robustness & Efficiency gives a score based on if the code includes tests, is robust and cater for edge cases or simple updates of the math model.
-
-- General gives a score based on general presentation of the submission, whether a readme file is provided, commits have descriptive comments, and other more general topics.
-
 ### Links
 
 - Live Site URL: [github pages](https://GerardoCianciulli.github.io/slot-machine/)
@@ -195,7 +171,16 @@ Your submission will be evaluated around 4 criterions. Each will be assigned a s
 
 ### What I learned
 
-This was my first time using Pixi.js and learnt how to use many modules such as Application for creating the game canvas, Assets to preload the assets and render them into the canvas once completed, Container for grouping elements together, Graphics for creating simple 2D graphics such as a rectangle, Sprite for displaying image assets that can be interacted with, Text for creating text within the canvas, Texture to apply an image to the sprite, TilingSprite for creating repeating patterns with a single image.
+This project was my first time using Pixi.js, and it introduced me to many of its core modules:
+
+- Application: sets up the game canvas.
+- Assets: preloads assets and renders them to the canvas once they've loaded.
+- Container: groups related elements together.
+- Graphics: draws simple 2D shapes, such as rectangles.
+- Sprite: textured assets that the player can interact with.
+- Text: shows text on the canvas.
+- Texture: applies an image to a sprite.
+- TilingSprite: repeats a single image to create a pattern.
 
 #### Spinning reels with a TilingSprite
 
@@ -216,7 +201,7 @@ update(): void {
 
 #### Organising the game with classes
 
-The first version of the game lived in one large function in `main.ts`. I split it into small classes that each have one job. The visual pieces extend Pixi's `Container`, so they can be positioned and added to the stage like any other display object:
+I split the code into small classes that each have one job. The visual pieces extend Pixi's `Container`, so they can be positioned and added to the stage like any other display object:
 
 ```
 src/
@@ -236,7 +221,7 @@ One catch: a class that extends `Container` cannot have its own field called `po
 
 #### Describing paylines as data
 
-The first version checked every payline with nested `if` and `switch` blocks. Now each payline lists the row it crosses on each reel, so one short loop handles all of them, and a payline or paytable change needs no code changes:
+Each payline lists the row it crosses on each reel, so one short loop handles all of them, and a payline or paytable change needs no code changes:
 
 ```ts
 // mathModel.ts: rows[reel] is 0 = top, 1 = middle, 2 = bottom
@@ -256,7 +241,11 @@ const payout = this.paytable[symbol][count] ?? 0;
 Declaring the asset list `as const` lets TypeScript build a type from it, so a misspelled texture name is caught at compile time:
 
 ```ts
-export const ASSET_NAMES = ["display_screen", "frame", "spin_button" /* ... */] as const;
+export const ASSET_NAMES = [
+  "display_screen",
+  "frame",
+  "spin_button" /* ... */,
+] as const;
 export type AssetName = (typeof ASSET_NAMES)[number];
 
 textures.frame; // OK
